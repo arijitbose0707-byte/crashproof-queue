@@ -1,14 +1,13 @@
 # crashproof-queue
 ## Architecture
 
+## Architecture
+
 ```mermaid
 flowchart TD
-  C[Client] --> A[API on VM A]
-  A --> R[(Redis Streams on VM A)]
-  R --> W1[Worker on VM A]
-  R -.-> W2[More workers on VM B - planned]
-  W1 --> T[Thumbnails on VM A disk]
-  W2 -.-> S[Shared storage - planned]
+ U[Browser] -->|port 8000| A[API and dashboard on VM A]
+ A --> R[(Redis Streams on VM A, private)]
+ R --> W1[1 worker on VM A]
+ R -->|private network| W2[2 workers on VM B]
 ```
 
-Solid lines are built. Dotted lines are planned.
