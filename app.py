@@ -5,10 +5,10 @@ r = redis.Redis(host=os.getenv("REDIS_HOST", "localhost"), password=os.getenv("R
 app = FastAPI()
 
 @app.post("/jobs")
-def submit(url: str):
+def submit(url: str = "", type: str = "thumbnail"):
     job_id = uuid.uuid4().hex
     p = r.pipeline()  # save both together
-    p.hset(f"job:{job_id}", mapping={"status": "queued", "url": url})
+    p.hset(f"job:{job_id}", mapping={"status": "queued", "url": url, "type": type})
     p.xadd("jobs", {"id": job_id})
     p.execute()
     return {"id": job_id}

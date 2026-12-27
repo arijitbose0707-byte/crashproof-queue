@@ -48,11 +48,17 @@ while True:
     threading.Thread(target=heartbeat, args=(msg_id, stop), daemon=True).start()
     try:
         time.sleep(int(os.getenv("DELAY", "0")))  # for testing only
-        res = requests.get(r.hget(key, "url"), timeout=20)
-        res.raise_for_status()
-        img = Image.open(io.BytesIO(res.content)).convert("RGB")
-        img.thumbnail((200, 200))
-        img.save(f"thumbnails/{job_id}.jpg")
+        if r.hget(key, "type") == "report":
+            time.sleep(180)  # slow 3 minute job
+            r.set(f"report:{job_id}", "report ready")
+        else:
+            res = requests.get(r.hget(key, "url"), timeout=20)
+            res.raise_for_status()
+            img = Image.open(io.BytesIO(res.content)).convert("RGB")
+            img.thumbnail((200, 200))
+            buf = io.BytesIO()
+            img.save(buf, "JPEG")
+            r.set(f"thumb:{job_id}", buf.getvalue())  # one key per job
         r.hset(key, "status", "done")
         finish(msg_id)
     except Exception as e:
