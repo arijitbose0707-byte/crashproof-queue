@@ -1,7 +1,7 @@
-import uuid, redis
+import os, uuid, redis
 from fastapi import FastAPI
 
-r = redis.Redis(decode_responses=True, protocol=2)
+r = redis.Redis(host=os.getenv("REDIS_HOST", "localhost"), password=os.getenv("REDIS_PASSWORD"), decode_responses=True, protocol=2)
 app = FastAPI()
 
 @app.post("/jobs")

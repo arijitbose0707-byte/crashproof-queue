@@ -1,7 +1,7 @@
 import io, os, socket, threading, time, redis, requests
 from PIL import Image
 
-r = redis.Redis(decode_responses=True, protocol=2)
+r = redis.Redis(host=os.getenv("REDIS_HOST", "localhost"), password=os.getenv("REDIS_PASSWORD"), decode_responses=True, protocol=2)
 me = f"{socket.gethostname()}-{os.getpid()}"
 os.makedirs("thumbnails", exist_ok=True)
 try:
