@@ -42,8 +42,17 @@ def thumb(job_id: str):
 def dashboard():
     return """<meta name=viewport content="width=device-width">
 <body style="font-family:sans-serif"><h1>CrashProof Job Queue</h1>
+<input id=u value="https://picsum.photos/800" style="width:100%;padding:8px">
+<p><button onclick="send('thumbnail')">Make thumbnail</button>
+<button onclick="send('report')">3-minute report</button></p>
+<p id=msg></p>
 <pre id=out style="font-size:20px">loading...</pre>
 <script>
+async function send(type){
+ const res = await fetch('/jobs?type=' + type + '&url=' + encodeURIComponent(u.value), {method:'POST'});
+ msg.textContent = 'Sent job ' + (await res.json()).id;
+ load();
+}
 async function load(){
   const d = await (await fetch('/stats')).json();
   let t = Object.entries(d.counts).map(([k,v]) => k + ': ' + v).join('\\n');
